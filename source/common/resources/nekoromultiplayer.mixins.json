@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.xardas.nekoromultiplayer.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "PlayerListMixin",
+    "PlayerMixin",
+    "ServerGamePacketListenerImplMixin",
+    "ServerLevelMixin",
+    "ServerPlayerMixin"
+  ],
+  "client": [
+    "client.ChatComponentMixin",
+    "client.ChatListenerMixin",
+    "client.ChatTrustLevelMixin",
+    "client.ClientPacketListenerMixin",
+    "client.GuiMixin",
+    "client.PlayerTabOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "server": [
+    "DedicatedServerMixin"
+  ]
+}

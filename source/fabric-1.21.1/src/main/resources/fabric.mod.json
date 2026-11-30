@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "nekoromultiplayer",
+  "version": "${version}",
+  "name": "Nekoro Multiplayer",
+  "description": "Chat and Tab list for servers: the time before chat messages, player names in the colour of their rank (made with /rank) or each in their own colour, and Tab list modes switched with the arrow keys: Players, Server (TPS, tick times, entities and chunks of each dimension) and Stats (last visit, play time, deaths and kills of every player who ever joined).",
+  "authors": [
+    "Alolan Xardas"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.xardas.nekoromultiplayer.fabric.NekoroMultiplayerFabric"
+    ],
+    "client": [
+      "dev.xardas.nekoromultiplayer.fabric.NekoroMultiplayerFabricClient"
+    ]
+  },
+  "mixins": [
+    "nekoromultiplayer.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "icon": "assets/nekoromultiplayer/icon.png"
+}

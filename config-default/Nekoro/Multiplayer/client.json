@@ -1,0 +1,20 @@
+// Nekoro Multiplayer: settings of your own game.
+{
+  "chat": {
+    // the time before each chat message, in your computer's time zone
+    "time": true,
+    // HH:mm:ss = 21:05:30, HH:mm = 21:05, hh:mm a = 09:05 PM
+    "time_format": "HH:mm:ss",
+    "time_color": "#AAAAAA",
+    // true: only messages written by players get the time, not server messages
+    "time_only_player_chat": false,
+    // the head of the player who wrote the message, after the time (remove the Chat Heads mod, or you get two)
+    "heads": true,
+    // do not sign your messages on servers that do not require it, and no grey bar beside unsigned messages
+    "unsigned_chat": true
+  },
+  "tab": {
+    // while Tab is held: left/right arrows switch between Players, Server and Stats, up/down scroll the list
+    "modes": true
+  }
+}

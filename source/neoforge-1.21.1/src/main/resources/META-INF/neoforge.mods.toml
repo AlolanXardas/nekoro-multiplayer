@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+    modId = "nekoromultiplayer"
+    version = "${version}"
+    displayName = "Nekoro Multiplayer"
+    logoFile = "assets/nekoromultiplayer/icon.png"
+    logoBlur = false
+    authors = "Alolan Xardas"
+    description = '''
+Chat and Tab list for servers: the time before chat messages, player names in the colour of their rank (made with /rank) or each in their own colour, and Tab list modes switched with the arrow keys: Players, Server (TPS, tick times, entities and chunks of each dimension) and Stats (last visit, play time, deaths and kills of every player who ever joined).
+'''
+
+[[dependencies.nekoromultiplayer]]
+    modId = "neoforge"
+    type = "required"
+    versionRange = "[21.1,)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[dependencies.nekoromultiplayer]]
+    modId = "minecraft"
+    type = "required"
+    versionRange = "[1.21.1,1.22)"
+    ordering = "NONE"
+    side = "BOTH"
+
+[[mixins]]
+    config = "nekoromultiplayer.mixins.json"
