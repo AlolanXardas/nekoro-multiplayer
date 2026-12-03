@@ -41,6 +41,10 @@ public final class TabServerData {
         CompoundTag data;
         if (mode == TabPayloads.MODE_SERVER) data = config.shareServerInfo ? serverInfo(server) : disabled();
         else if (mode == TabPayloads.MODE_STATS) data = config.shareStats ? stats(server, now) : disabled();
+        else if (mode == TabPayloads.MODE_RPG_TOTAL || mode >= TabPayloads.MODE_RPG_SKILL) {
+            data = config.shareStats ? SkillRanking.build(server, mode, now) : disabled();
+            if (data == null) return;
+        }
         else return;
         Platform.INSTANCE.sendToPlayer(player, new TabPayloads.Data(mode, data));
     }

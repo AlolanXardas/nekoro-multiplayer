@@ -19,6 +19,8 @@ public final class MultiplayerConfig {
     public final boolean unsignedChat;
     public final boolean shareServerInfo;
     public final boolean shareStats;
+    public final java.util.List<String> welcomeFirstJoin;
+    public final java.util.List<String> welcomeEveryJoin;
 
     // client.json
     public final boolean chatTime;
@@ -40,6 +42,9 @@ public final class MultiplayerConfig {
         JsonObject tab = JsonFile.obj(server, "tab");
         shareServerInfo = JsonFile.bool(tab, "share_server_info", true);
         shareStats = JsonFile.bool(tab, "share_stats", true);
+        JsonObject welcome = JsonFile.obj(server, "welcome");
+        welcomeFirstJoin = JsonFile.strings(welcome, "first_join");
+        welcomeEveryJoin = JsonFile.strings(welcome, "every_join");
 
         JsonObject clientChat = JsonFile.obj(client, "chat");
         chatTime = JsonFile.bool(clientChat, "time", true);
@@ -74,10 +79,10 @@ public final class MultiplayerConfig {
               "chat": {
                 // "[Rank] " before the names of players with a rank that has a prefix
                 "rank_prefix": true,
-                // colour of names of players without a rank: "auto" gives every player their own colour,
-                // "none" keeps the normal white, or one colour for everybody like "#55FFFF" or "aqua"
+                // color of names of players without a rank: "auto" gives every player their own color,
+                // "none" keeps the normal white, or one color for everybody like "#55FFFF" or "aqua"
                 "player_colors": "auto",
-                // the same colours and prefixes in the Tab player list
+                // the same colors and prefixes in the Tab player list
                 "tab_list_colors": true,
                 // player messages without Mojang's signatures (the server does not require them; names and heads stay)
                 "unsigned_chat": true
@@ -87,6 +92,15 @@ public final class MultiplayerConfig {
                 "share_server_info": true,
                 // play time, deaths, kills and last visit of every player who ever joined
                 "share_stats": true
+              },
+              "welcome": {
+                // chat lines for a player who joins for the first time, one text per line, for example:
+                // ["&6Welcome, {player}!", "&7This is a test server. Rules and news: https://example.com"]
+                // {player} = the player's name, {online} = players online, &a &l ... = color and format codes
+                // (the same as Minecraft's § codes), links starting with https:// can be clicked
+                "first_join": [],
+                // chat lines for every player at every join
+                "every_join": []
               }
             }
             """;
@@ -104,7 +118,7 @@ public final class MultiplayerConfig {
                 "time_only_player_chat": false,
                 // the head of the player who wrote the message, after the time (remove the Chat Heads mod, or you get two)
                 "heads": true,
-                // do not sign your messages on servers that do not require it, and no grey bar beside unsigned messages
+                // do not sign your messages on servers that do not require it, and no gray bar beside unsigned messages
                 "unsigned_chat": true
               },
               "tab": {

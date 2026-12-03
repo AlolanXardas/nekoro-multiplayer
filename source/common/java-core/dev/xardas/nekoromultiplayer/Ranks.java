@@ -133,7 +133,7 @@ public final class Ranks {
     /** The player's name with the rank's colour and prefix, or the player's own colour. Server side only. */
     public static Component decorate(Player player, Component name) {
         TextColor existing = name.getStyle().getColor();
-        if (existing != null) return name;  // a team or another mod already coloured it
+        if (existing != null) return name;  // a team or another mod already colored it
         MultiplayerConfig config = MultiplayerConfig.get();
         Rank rank = rankOf(player.getUUID());
         MutableComponent out = Component.empty();

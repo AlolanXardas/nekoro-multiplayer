@@ -6,7 +6,7 @@
   "nekoromultiplayer.tab.no_server_mod": "The server does not have Nekoro Multiplayer.",
   "nekoromultiplayer.tab.disabled": "The server does not share this.",
   "nekoromultiplayer.tab.whole_server": "Whole server",
-  "nekoromultiplayer.tab.online": "online",
+  "nekoromultiplayer.tab.online": "Online",
   "nekoromultiplayer.tab.ago": "%s ago",
   "nekoromultiplayer.tab.column.dimension": "Dimension",
   "nekoromultiplayer.tab.column.tps": "TPS",
@@ -20,5 +20,9 @@
   "nekoromultiplayer.tab.column.deaths": "Deaths",
   "nekoromultiplayer.tab.column.deaths_per_hour": "Deaths/h",
   "nekoromultiplayer.tab.column.mob_kills": "Mob kills",
-  "nekoromultiplayer.tab.column.player_kills": "Player kills"
+  "nekoromultiplayer.tab.column.player_kills": "Player kills",
+  "nekoromultiplayer.tab.skills_total": "Total level",
+  "nekoromultiplayer.tab.column.rank": "#",
+  "nekoromultiplayer.tab.column.level": "Level",
+  "nekoromultiplayer.tab.column.xp": "XP"
 }

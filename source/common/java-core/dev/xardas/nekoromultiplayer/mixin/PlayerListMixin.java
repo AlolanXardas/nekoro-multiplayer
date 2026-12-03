@@ -11,12 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import dev.xardas.nekoromultiplayer.PlayerRecords;
 
-/** Remembers when each player was last on the server. */
+/** Remembers when each player was last on the server, and sends the welcome messages. */
 @Mixin(PlayerList.class)
 public abstract class PlayerListMixin {
     @Inject(method = "placeNewPlayer", at = @At("TAIL"))
     private void nekoromultiplayer$joined(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
         PlayerRecords.seen(player);
+        dev.xardas.nekoromultiplayer.Welcome.joined(player);
     }
 
     @Inject(method = "remove", at = @At("HEAD"))

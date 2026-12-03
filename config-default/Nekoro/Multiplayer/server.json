@@ -17,5 +17,14 @@
     "share_server_info": true,
     // play time, deaths, kills and last visit of every player who ever joined
     "share_stats": true
+  },
+  "welcome": {
+    // chat lines for a player who joins for the first time, one text per line, for example:
+    // ["&6Welcome, {player}!", "&7This is a test server. Rules and news: https://example.com"]
+    // {player} = the player's name, {online} = players online, &a &l ... = color and format codes
+    // (the same as Minecraft's § codes), links starting with https:// can be clicked
+    "first_join": [],
+    // chat lines for every player at every join
+    "every_join": []
   }
 }

@@ -10,6 +10,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 public final class TabPayloads {
     public static final int MODE_SERVER = 1;
     public static final int MODE_STATS = 2;
+    /** Nekoro RPG: the total level; one skill is MODE_RPG_SKILL + the skill's index in RpgApi.skillIds(). */
+    public static final int MODE_RPG_TOTAL = 3;
+    public static final int MODE_RPG_SKILL = 100;
 
     private TabPayloads() { }
 
