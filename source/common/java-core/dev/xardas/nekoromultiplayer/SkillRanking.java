@@ -23,6 +23,7 @@ import net.minecraft.world.level.storage.LevelResource;
  * its RpgApi by reflection (neither mod needs the other); offline players from their player data files.
  */
 public final class SkillRanking {
+    static final String POKEMON_SKILL = "taming";
     private static boolean tried;
     private static Method skillIds, enabled, xpOf, levelOf;
     /** XP of every player who ever joined (by skill id), read at most every 10 seconds. */
@@ -70,6 +71,17 @@ public final class SkillRanking {
                 skill = ids.get(index);
             }
             Map<UUID, Map<String, Double>> all = all(server, ids, now);
+            // the Pokemon skill carries the Cobblemon columns, every skill its statistics (SkillStats; user, 2026-12-03)
+            Map<UUID, CompoundTag> pokemon = new HashMap<>();
+            if (POKEMON_SKILL.equals(skill)) {
+                CompoundTag cobblemon = CobblemonRanking.build(server, now);
+                if (cobblemon != null) {
+                    for (var t : cobblemon.getList("rows", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+                        CompoundTag r = (CompoundTag) t;
+                        if (r.hasUUID("id")) pokemon.put(r.getUUID("id"), r);
+                    }
+                }
+            }
             Map<UUID, PlayerRecords.Entry> records = PlayerRecords.all(server);
             ListTag rows = new ListTag();
             for (Map.Entry<UUID, Map<String, Double>> e : all.entrySet()) {
@@ -89,6 +101,13 @@ public final class SkillRanking {
                     double xp = e.getValue().getOrDefault(skill, 0.0);
                     row.putInt("level", level(xp));
                     row.putDouble("xp", xp);
+                    CompoundTag p = pokemon.get(id);
+                    if (p != null) {
+                        for (String key : p.getAllKeys()) {
+                            if (p.get(key) instanceof net.minecraft.nbt.IntTag) row.putInt(key, p.getInt(key));
+                        }
+                    }
+                    SkillStats.put(row, skill, PlayerStats.of(server, id, online));
                 } else {
                     int total = 0;
                     double xp = 0;

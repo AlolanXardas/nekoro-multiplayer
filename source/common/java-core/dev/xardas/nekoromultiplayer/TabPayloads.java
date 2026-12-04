@@ -12,6 +12,8 @@ public final class TabPayloads {
     public static final int MODE_STATS = 2;
     /** Nekoro RPG: the total level; one skill is MODE_RPG_SKILL + the skill's index in RpgApi.skillIds(). */
     public static final int MODE_RPG_TOTAL = 3;
+    /** Cobblemon: Pokedex, catches, battles and more of every player. */
+    public static final int MODE_POKEMON = 4;
     public static final int MODE_RPG_SKILL = 100;
 
     private TabPayloads() { }

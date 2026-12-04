@@ -30,6 +30,7 @@ public final class TabModes {
     private static final int[] ARROWS = {GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_DOWN};
     private static final String[] NAMES = {"players", "server", "stats"};
     private static final int ROW = 10;
+    private static final String POKEMON_SKILL = "taming";
 
     /** Index into modes(). */
     private static int mode = PLAYERS;
@@ -52,6 +53,8 @@ public final class TabModes {
     private static List<Integer> modes() {
         List<Integer> out = new ArrayList<>(List.of(PLAYERS, TabPayloads.MODE_SERVER, TabPayloads.MODE_STATS));
         List<String> shown = rpgSkills();
+        // with Nekoro RPG the Pokemon columns are part of its Pokemon skill's ranking (user, 2026-12-03)
+        if (cobblemon() && !shown.contains(POKEMON_SKILL)) out.add(TabPayloads.MODE_POKEMON);
         if (!shown.isEmpty()) {
             out.add(TabPayloads.MODE_RPG_TOTAL);
             List<String> all = rpgAllSkills();
@@ -67,6 +70,21 @@ public final class TabModes {
         List<Integer> modes = modes();
         if (mode >= modes.size()) mode = PLAYERS;
         return modes.get(mode);
+    }
+
+    private static Boolean cobblemon;
+
+    /** Whether Cobblemon is installed (only looked up, not loaded). */
+    private static boolean cobblemon() {
+        if (cobblemon == null) {
+            try {
+                Class.forName("com.cobblemon.mod.common.Cobblemon", false, TabModes.class.getClassLoader());
+                cobblemon = true;
+            } catch (Throwable t) {
+                cobblemon = false;
+            }
+        }
+        return cobblemon;
     }
 
     @SuppressWarnings("unchecked")
@@ -105,6 +123,7 @@ public final class TabModes {
 
     private static Component modeName(int id) {
         if (id == TabPayloads.MODE_RPG_TOTAL) return Component.translatable("nekoromultiplayer.tab.skills_total");
+        if (id == TabPayloads.MODE_POKEMON) return Component.translatable("nekoromultiplayer.tab.pokemon");
         if (id >= TabPayloads.MODE_RPG_SKILL) {
             List<String> all = rpgAllSkills();
             int index = id - TabPayloads.MODE_RPG_SKILL;
@@ -165,7 +184,7 @@ public final class TabModes {
         graphics.drawString(font, bar, width / 2 - w / 2, 1, 0xFFFFFFFF, false);
     }
 
-    /** Draws the Server or Stats mode; false in Players mode, so the normal list is drawn. */
+    /** Draws every mode but Players; false in Players mode, so the normal list is drawn. */
     public static boolean renderInstead(GuiGraphics graphics, int width) {
         int id = current();
         if (!MultiplayerConfig.get().tabModes || id == PLAYERS) return false;
@@ -183,7 +202,8 @@ public final class TabModes {
             return true;
         }
         List<Component[]> rows = id == TabPayloads.MODE_SERVER ? serverRows(data)
-                : id == TabPayloads.MODE_STATS ? statsRows(data) : skillRows(data);
+                : id == TabPayloads.MODE_STATS ? statsRows(data)
+                : id == TabPayloads.MODE_POKEMON ? pokemonRows(data) : skillRows(data);
         drawTable(graphics, font, width, rows);
         return true;
     }
@@ -240,8 +260,13 @@ public final class TabModes {
         List<Component[]> rows = new ArrayList<>();
         rows.add(header("dimension", "tps", "ms", "entities", "chunks", "players"));
         double mspt = data.getDouble("mspt");
+        int entities = 0, chunks = 0;
+        for (Tag t : data.getList("levels", Tag.TAG_COMPOUND)) {
+            entities += ((CompoundTag) t).getInt("entities");
+            chunks += ((CompoundTag) t).getInt("chunks");
+        }
         rows.add(new Component[]{Component.translatable("nekoromultiplayer.tab.whole_server").withStyle(ChatFormatting.BOLD),
-                tps(mspt), ms(mspt), Component.literal(""), Component.literal(""), number(data.getInt("players"))});
+                tps(mspt), ms(mspt), number(entities), number(chunks), number(data.getInt("players"))});
         for (Tag t : data.getList("levels", Tag.TAG_COMPOUND)) {
             CompoundTag l = (CompoundTag) t;
             double levelMs = l.getDouble("mspt");
@@ -259,49 +284,189 @@ public final class TabModes {
                 .thenComparing(p -> p.getString("name").toLowerCase(Locale.ROOT)));
         long now = data.getLong("now");
         List<Component[]> rows = new ArrayList<>();
-        rows.add(header("player", "last_seen", "play_time", "deaths", "deaths_per_hour", "mob_kills", "player_kills"));
+        rows.add(header("player", "last_seen", "play_time", "pve", "pvp", "deaths", "deaths_per_hour"));
         for (CompoundTag p : players) {
             Component name = Component.literal(p.getString("name"));
             if (p.contains("color")) name = name.copy().withStyle(s -> s.withColor(p.getInt("color")));
             int ticks = p.getInt("play_time");
             int deaths = p.getInt("deaths");
             double hours = ticks / 72000.0;
-            rows.add(new Component[]{name, lastSeen(p, now), Component.literal(duration(ticks)), number(deaths),
-                    Component.literal(hours < 0.01 ? "-" : String.format(Locale.ROOT, "%.2f", deaths / hours)),
-                    number(p.getInt("mob_kills")), number(p.getInt("player_kills"))});
+            // PvE and PvP: kills and deaths against mobs and players; Deaths counts every death
+            rows.add(new Component[]{name, lastSeen(p, now), Component.literal(duration(ticks)),
+                    pair(p, "pve"), pair(p, "pvp"), withSymbol(Component.literal(compact(deaths)), "deaths"),
+                    Component.literal(hours < 0.01 ? "-" : String.format(Locale.ROOT, "%.2f", deaths / hours))});
         }
         if (players.isEmpty()) rows.add(new Component[]{Component.literal("-"), Component.literal(""), Component.literal(""),
                 Component.literal(""), Component.literal(""), Component.literal(""), Component.literal("")});
         return rows;
     }
 
-    /** Nekoro RPG: place, player, level (or total level), XP; best first. */
+    /**
+     * Nekoro RPG: place, player, level (or total level) with the total XP in brackets, then the skill's statistic
+     * columns (Taming: the Cobblemon columns); best first.
+     */
     private static List<Component[]> skillRows(CompoundTag data) {
+        String skill = data.getString("skill");
+        List<String> extra = POKEMON_SKILL.equals(skill) && cobblemon() ? pokemonColumns()
+                : MultiplayerConfig.get().skillColumns.getOrDefault(skill, List.of());
         List<CompoundTag> players = new ArrayList<>();
         for (Tag t : data.getList("rows", Tag.TAG_COMPOUND)) players.add((CompoundTag) t);
         players.sort(Comparator.<CompoundTag>comparingInt(p -> -p.getInt("level"))
                 .thenComparingDouble(p -> -p.getDouble("xp"))
                 .thenComparing(p -> p.getString("name").toLowerCase(Locale.ROOT)));
         List<Component[]> rows = new ArrayList<>();
-        rows.add(header("rank", "player", "level", "xp"));
+        List<String> keys = new ArrayList<>(List.of("rank", "player", "level"));
+        keys.addAll(extra);
+        rows.add(header(keys.toArray(String[]::new)));
         // the total level is colored by the average level of the shown skills
         int skills = current() == TabPayloads.MODE_RPG_TOTAL ? Math.max(1, rpgSkills().size()) : 1;
         int place = 0;
         for (CompoundTag p : players) {
             place++;
-            Component name = Component.literal(p.getString("name"));
-            if (p.contains("color")) name = name.copy().withStyle(s -> s.withColor(p.getInt("color")));
-            if (p.getBoolean("online")) name = name.copy().append(Component.literal(" \u25CF").withStyle(ChatFormatting.GREEN));
-            ChatFormatting medal = place == 1 ? ChatFormatting.GOLD : place == 2 ? ChatFormatting.WHITE
-                    : place == 3 ? ChatFormatting.RED : ChatFormatting.GRAY;
             int level = p.getInt("level");
-            rows.add(new Component[]{Component.literal(place + ".").withStyle(medal), name,
-                    Component.literal(Integer.toString(level)).withStyle(s -> s.withColor(levelColor((double) level / skills))),
-                    Component.literal(String.format(Locale.ROOT, "%,d", (long) Math.floor(p.getDouble("xp"))))});
+            Component[] row = new Component[keys.size()];
+            row[0] = Component.literal(place + ".").withStyle(medal(place));
+            row[1] = playerName(p);
+            // the level, then all XP ever earned in the skill, shortened: "12 (35k)" (user, 2026-12-04)
+            row[2] = Component.literal(Integer.toString(level)).withStyle(s -> s.withColor(levelColor((double) level / skills)))
+                    .append(Component.literal(" (" + compact(p.getDouble("xp")) + ")").withStyle(ChatFormatting.GRAY));
+            for (int i = 0; i < extra.size(); i++) row[3 + i] = cell(extra.get(i), p);
+            rows.add(row);
         }
-        if (players.isEmpty()) rows.add(new Component[]{Component.literal("-"), Component.literal(""),
-                Component.literal(""), Component.literal("")});
+        if (players.isEmpty()) {
+            Component[] row = new Component[keys.size()];
+            java.util.Arrays.fill(row, Component.literal(""));
+            row[0] = Component.literal("-");
+            rows.add(row);
+        }
         return rows;
+    }
+
+    private static final List<String> KNOWN_COLUMNS = List.of("dex", "caught", "shiny", "legends", "pve", "pvp", "hatched",
+            "evolved", "traded", "wins", "pvp_wins");
+
+    /** The Cobblemon columns chosen in client.json (unknown names left out). */
+    private static List<String> pokemonColumns() {
+        List<String> out = new ArrayList<>();
+        for (String c : MultiplayerConfig.get().pokemonColumns) if (KNOWN_COLUMNS.contains(c) && !out.contains(c)) out.add(c);
+        return out;
+    }
+
+    /** One cell of a ranking: Cobblemon counters, PvE/PvP pairs, damage in hearts, distances, counts. */
+    private static Component cell(String column, CompoundTag p) {
+        if (column.equals("pve") || column.equals("pvp")) return pair(p, column);
+        long value = p.getLong(column);
+        return switch (column) {
+            // shinies in gold, so they stand out
+            case "shiny" -> value > 0 ? withSymbol(Component.literal(compact(value)).withStyle(ChatFormatting.GOLD), column)
+                    : Component.literal("0");
+            // legendary and mythical species, a star like shinies but purple
+            case "legends" -> value > 0 ? withSymbol(Component.literal(compact(value)).withStyle(ChatFormatting.LIGHT_PURPLE), column)
+                    : Component.literal("0");
+            // damage statistics are in tenths of health points; a heart is two
+            case "dealt", "taken", "blocked" -> withSymbol(Component.literal(compact(value / 20.0)), column);
+            case "distance", "sprinted", "swum" -> Component.literal(distance(value));
+            default -> withSymbol(Component.literal(compact(value)), column);
+        };
+    }
+
+    /**
+     * Small colored signs after some numbers (user, 2026-12-03: he liked the red heart and wants to see more). All are
+     * characters of Minecraft's font, no textures.
+     */
+    private static final Map<String, Component> SYMBOLS = Map.ofEntries(
+            Map.entry("dealt", Component.literal("\u2764").withStyle(ChatFormatting.RED)),            // heart
+            Map.entry("taken", Component.literal("\u2764").withStyle(ChatFormatting.RED)),
+            Map.entry("blocked", Component.literal("\u26E8").withStyle(ChatFormatting.AQUA)),         // shield
+            Map.entry("kills", Component.literal("\u2694").withStyle(ChatFormatting.GOLD)),           // crossed swords
+            Map.entry("deaths", Component.literal("\u2620").withStyle(ChatFormatting.GRAY)),          // skull
+            Map.entry("mined", Component.literal("\u26CF").withStyle(ChatFormatting.GRAY)),           // pickaxe
+            Map.entry("chopped", Component.literal("\u2663").withStyle(ChatFormatting.DARK_GREEN)),   // tree
+            Map.entry("harvested", Component.literal("\u273F").withStyle(ChatFormatting.YELLOW)),     // flower
+            Map.entry("shots", Component.literal("\u27B6").withStyle(ChatFormatting.WHITE)),          // arrow
+            Map.entry("jumps", Component.literal("\u2191").withStyle(ChatFormatting.WHITE)),          // up arrow
+            Map.entry("bred", Component.literal("\u2665").withStyle(ChatFormatting.LIGHT_PURPLE)),    // small heart
+            Map.entry("enchanted", Component.literal("\u2726").withStyle(ChatFormatting.LIGHT_PURPLE)), // sparkle
+            Map.entry("shiny", Component.literal("\u2605").withStyle(ChatFormatting.GOLD)),           // star
+            Map.entry("legends", Component.literal("\u2605").withStyle(ChatFormatting.LIGHT_PURPLE)));
+
+    private static Component withSymbol(net.minecraft.network.chat.MutableComponent number, String column) {
+        Component symbol = SYMBOLS.get(column);
+        return symbol == null ? number : number.append(Component.literal(" ")).append(symbol.copy());
+    }
+
+    /** wins:losses in green and red (columns name_w and name_l). */
+    private static Component pair(CompoundTag p, String name) {
+        return Component.literal(compact(p.getLong(name + "_w"))).withStyle(ChatFormatting.GREEN)
+                .append(Component.literal(":").withStyle(ChatFormatting.GRAY))
+                .append(Component.literal(compact(p.getLong(name + "_l"))).withStyle(ChatFormatting.RED));
+    }
+
+    private static final String[] UNITS = {"", "k", "M", "B", "T"};
+
+    /** 999, 1.2k, 35k, 1.2M, 35M ... rounded down, so nobody is shown more than they have. */
+    static String compact(double value) {
+        if (value < 0) return "-" + compact(-value);
+        int unit = 0;
+        while (value >= 1000 && unit < UNITS.length - 1) {
+            value /= 1000;
+            unit++;
+        }
+        if (unit == 0) return Long.toString((long) Math.floor(value));
+        double shown = value < 10 ? Math.floor(value * 10) / 10 : Math.floor(value);
+        String text = shown == Math.floor(shown) ? Long.toString((long) shown) : String.format(Locale.ROOT, "%.1f", shown);
+        return text + UNITS[unit];
+    }
+
+    /** Centimeters as meters or kilometers. */
+    private static String distance(long cm) {
+        double meters = cm / 100.0;
+        return meters < 1000 ? compact(meters) + " m" : compact(meters / 1000) + " km";
+    }
+
+    /** Cobblemon without Nekoro RPG: place, player and the counters; the most species in the Dex first. */
+    private static List<Component[]> pokemonRows(CompoundTag data) {
+        List<CompoundTag> players = new ArrayList<>();
+        for (Tag t : data.getList("rows", Tag.TAG_COMPOUND)) players.add((CompoundTag) t);
+        players.sort(Comparator.<CompoundTag>comparingInt(p -> -p.getInt("dex"))
+                .thenComparingInt(p -> -p.getInt("caught"))
+                .thenComparing(p -> p.getString("name").toLowerCase(Locale.ROOT)));
+        List<Component[]> rows = new ArrayList<>();
+        List<String> columns = pokemonColumns();
+        String[] header = new String[columns.size() + 2];
+        header[0] = "rank";
+        header[1] = "player";
+        for (int i = 0; i < columns.size(); i++) header[i + 2] = columns.get(i);
+        rows.add(header(header));
+        int place = 0;
+        for (CompoundTag p : players) {
+            place++;
+            Component[] row = new Component[header.length];
+            row[0] = Component.literal(place + ".").withStyle(medal(place));
+            row[1] = playerName(p);
+            for (int i = 0; i < columns.size(); i++) row[i + 2] = cell(columns.get(i), p);
+            rows.add(row);
+        }
+        if (players.isEmpty()) {
+            Component[] row = new Component[header.length];
+            java.util.Arrays.fill(row, Component.literal(""));
+            row[0] = Component.literal("-");
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    /** The player's name in their rank color, with a green dot when online. */
+    private static Component playerName(CompoundTag p) {
+        Component name = Component.literal(p.getString("name"));
+        if (p.contains("color")) name = name.copy().withStyle(s -> s.withColor(p.getInt("color")));
+        if (p.getBoolean("online")) name = name.copy().append(Component.literal(" ●").withStyle(ChatFormatting.GREEN));
+        return name;
+    }
+
+    private static ChatFormatting medal(int place) {
+        return place == 1 ? ChatFormatting.GOLD : place == 2 ? ChatFormatting.WHITE
+                : place == 3 ? ChatFormatting.RED : ChatFormatting.GRAY;
     }
 
     private static final int[] LEVEL_COLORS = {0x55FF55, 0xFFFF55, 0xFFAA00, 0xFF5555};
@@ -349,16 +514,24 @@ public final class TabModes {
         if (seen <= 0) return Component.literal("-");
         long minutes = Math.max(0, (now - seen) / 60000);
         String ago = minutes < 1 ? "<1 min" : minutes < 60 ? minutes + " min"
-                : minutes < 60 * 48 ? (minutes / 60) + " h" : (minutes / 1440) + " d";
+                : minutes < 60 * 24 ? (minutes / 60) + " h" : (minutes / 1440) + " d";
         return Component.translatable("nekoromultiplayer.tab.ago", ago);
     }
 
+    /** Play time: 45 min, then hours (1.1 h, 15 h), then days (1.5 d, 12 d); rounded down (user, 2026-12-04). */
     private static String duration(int ticks) {
         long minutes = ticks / 1200L;
         if (minutes < 60) return minutes + " min";
-        long hours = minutes / 60;
-        if (hours < 48) return hours + " h " + (minutes % 60) + " min";
-        return (hours / 24) + " d " + (hours % 24) + " h";
+        double hours = minutes / 60.0;
+        if (hours < 24) return shortNumber(hours) + " h";
+        return shortNumber(hours / 24) + " d";
+    }
+
+    /** One decimal below 10 (1.1), whole numbers above (15), rounded down. */
+    private static String shortNumber(double value) {
+        if (value >= 10) return Long.toString((long) Math.floor(value));
+        double shown = Math.floor(value * 10) / 10;
+        return shown == Math.floor(shown) ? Long.toString((long) shown) : String.format(Locale.ROOT, "%.1f", shown);
     }
 
     /** minecraft:the_nether → The Nether; other mods' dimensions the same way. */

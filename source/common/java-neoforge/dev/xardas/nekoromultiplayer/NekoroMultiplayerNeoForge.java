@@ -28,7 +28,10 @@ public final class NekoroMultiplayerNeoForge {
                         (TabPayloads.Data payload, IPayloadContext context) -> context.enqueueWork(
                                 () -> NeoForgeClient.receive(payload))));
         var bus = NeoForge.EVENT_BUS;
-        bus.addListener((ServerStartingEvent event) -> Ranks.load());
+        bus.addListener((ServerStartingEvent event) -> {
+            Ranks.load();
+            BattleRecords.serverStarting(event.getServer());
+        });
         bus.addListener((AddReloadListenerEvent event) -> {
             MultiplayerConfig.load();
             Ranks.load();

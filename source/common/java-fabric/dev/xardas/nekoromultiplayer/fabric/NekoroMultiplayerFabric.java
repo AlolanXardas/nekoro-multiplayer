@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
+import dev.xardas.nekoromultiplayer.BattleRecords;
 import dev.xardas.nekoromultiplayer.MultiplayerConfig;
 import dev.xardas.nekoromultiplayer.RankCommand;
 import dev.xardas.nekoromultiplayer.Ranks;
@@ -21,7 +22,10 @@ public final class NekoroMultiplayerFabric implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(TabPayloads.Data.TYPE, TabPayloads.Data.STREAM_CODEC);
         ServerPlayNetworking.registerGlobalReceiver(TabPayloads.Request.TYPE,
                 (payload, context) -> context.server().execute(() -> TabServerData.handle(context.player(), payload.mode())));
-        ServerLifecycleEvents.SERVER_STARTING.register(server -> Ranks.load());
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            Ranks.load();
+            BattleRecords.serverStarting(server);
+        });
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> {
             MultiplayerConfig.load();
             Ranks.load();

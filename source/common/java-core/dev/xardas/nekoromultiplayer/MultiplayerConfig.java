@@ -30,6 +30,10 @@ public final class MultiplayerConfig {
     public final int timeColor;
     public final boolean timeOnlyPlayerChat;
     public final boolean tabModes;
+    /** The Cobblemon columns of the Tab list, in order. */
+    public final java.util.List<String> pokemonColumns;
+    /** The statistics columns of each skill ranking (Nekoro RPG), by skill id. */
+    public final java.util.Map<String, java.util.List<String>> skillColumns;
 
     private MultiplayerConfig(JsonObject server, JsonObject client) {
         JsonObject chat = JsonFile.obj(server, "chat");
@@ -55,6 +59,16 @@ public final class MultiplayerConfig {
         timeOnlyPlayerChat = JsonFile.bool(clientChat, "time_only_player_chat", false);
         JsonObject clientTab = JsonFile.obj(client, "tab");
         tabModes = JsonFile.bool(clientTab, "modes", true);
+        if (clientTab.has("skill_columns")) {
+            java.util.Map<String, java.util.List<String>> columns = new java.util.HashMap<>();
+            JsonObject given = JsonFile.obj(clientTab, "skill_columns");
+            for (String skill : given.keySet()) columns.put(skill, JsonFile.strings(given, skill));
+            skillColumns = java.util.Map.copyOf(columns);
+        } else {
+            skillColumns = SkillStats.COLUMNS;
+        }
+        pokemonColumns = clientTab.has("pokemon_columns") ? JsonFile.strings(clientTab, "pokemon_columns")
+                : java.util.List.of("dex", "caught", "shiny", "legends", "pve", "pvp");
     }
 
     public static MultiplayerConfig get() {
@@ -67,6 +81,7 @@ public final class MultiplayerConfig {
     }
 
     public static synchronized void load() {
+        SkillStats.clear();
         Path dir = dir();
         current = new MultiplayerConfig(JsonFile.read(dir.resolve("server.json"), DEFAULT_SERVER),
                 JsonFile.read(dir.resolve("client.json"), DEFAULT_CLIENT));
@@ -122,8 +137,27 @@ public final class MultiplayerConfig {
                 "unsigned_chat": true
               },
               "tab": {
-                // while Tab is held: left/right arrows switch between Players, Server and Stats, up/down scroll the list
-                "modes": true
+                // while Tab is held: left/right arrows switch between Players, Server, Stats and the rankings, up/down scroll
+                "modes": true,
+                // Cobblemon columns, in this order. Shown by default: dex (species caught), caught, shiny, legends
+                // (legendary and mythical species), pve and pvp (battles won and lost).
+                // Can be added: hatched, evolved, traded, wins (all battles won), pvp_wins
+                "pokemon_columns": ["dex", "caught", "shiny", "legends", "pve", "pvp"],
+                // statistics in each skill's ranking (with Nekoro RPG); remove what you do not need.
+                // mined = stone and deepslate, chopped = logs and Dynamic Trees trees, harvested = crops,
+                // dealt / taken / blocked = damage in hearts, distance = on foot and in water
+                "skill_columns": {
+                  "mining": ["mined"],
+                  "woodcutting": ["chopped"],
+                  "farming": ["harvested"],
+                  "fishing": ["caught"],
+                  "melee": ["kills", "dealt"],
+                  "archery": ["shots"],
+                  "defense": ["taken", "blocked", "deaths"],
+                  "agility": ["distance", "sprinted", "swum", "jumps"],
+                  "husbandry": ["bred"],
+                  "enchanting": ["enchanted"]
+                }
               }
             }
             """;
