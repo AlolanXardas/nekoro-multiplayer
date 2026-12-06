@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.xardas.nekoromultiplayer.Ranks;
 
-/** On the server, player names (in chat and elsewhere) get the rank's colour and prefix, or the player's own colour. */
+/** On the server, player names (in chat and elsewhere) get the rank's color and prefix, or the player's own color. */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
     @Inject(method = "getDisplayName", at = @At("RETURN"), cancellable = true)

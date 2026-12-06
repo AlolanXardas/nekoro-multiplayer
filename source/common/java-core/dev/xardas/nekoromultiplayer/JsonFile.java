@@ -54,7 +54,7 @@ final class JsonFile {
         return o.has(key) ? o.get(key).getAsString() : fallback;
     }
 
-    /** "#RRGGBB" or a colour name like "red"; the fallback when neither. */
+    /** "#RRGGBB" or a color name like "red"; the fallback when neither. */
     static int color(String value, int fallback) {
         if (value == null || value.isBlank()) return fallback;
         net.minecraft.ChatFormatting named = net.minecraft.ChatFormatting.getByName(value.trim());
@@ -63,7 +63,7 @@ final class JsonFile {
             String hex = value.trim().startsWith("#") ? value.trim().substring(1) : value.trim();
             return Integer.parseInt(hex, 16) & 0xFFFFFF;
         } catch (NumberFormatException e) {
-            NekoroMultiplayer.LOGGER.warn("\"{}\" is not a colour like \"#FF8800\" or \"red\"", value);
+            NekoroMultiplayer.LOGGER.warn("\"{}\" is not a color like \"#FF8800\" or \"red\"", value);
             return fallback;
         }
     }

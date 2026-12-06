@@ -10,7 +10,7 @@
     "time_only_player_chat": false,
     // the head of the player who wrote the message, after the time (remove the Chat Heads mod, or you get two)
     "heads": true,
-    // do not sign your messages on servers that do not require it, and no grey bar beside unsigned messages
+    // do not sign your messages on servers that do not require it, and no gray bar beside unsigned messages
     "unsigned_chat": true
   },
   "tab": {

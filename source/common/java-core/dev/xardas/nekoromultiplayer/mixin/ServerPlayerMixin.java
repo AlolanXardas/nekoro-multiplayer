@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.xardas.nekoromultiplayer.MultiplayerConfig;
 import dev.xardas.nekoromultiplayer.Ranks;
 
-/** The Tab player list shows the same coloured names (with rank prefixes) as the chat. */
+/** The Tab player list shows the same colored names (with rank prefixes) as the chat. */
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin {
     @Inject(method = "getTabListDisplayName", at = @At("RETURN"), cancellable = true)

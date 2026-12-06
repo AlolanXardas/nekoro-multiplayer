@@ -1,13 +1,13 @@
 // Nekoro Multiplayer: settings of the server (in single player: of your world). /reload applies changes.
-// Ranks are made with the /rank command and kept in ranks.json.
+// Ranks are made with the /n rank command and kept in ranks.json.
 {
   "chat": {
     // "[Rank] " before the names of players with a rank that has a prefix
     "rank_prefix": true,
-    // colour of names of players without a rank: "auto" gives every player their own colour,
-    // "none" keeps the normal white, or one colour for everybody like "#55FFFF" or "aqua"
+    // color of names of players without a rank: "auto" gives every player their own color,
+    // "none" keeps the normal white, or one color for everybody like "#55FFFF" or "aqua"
     "player_colors": "auto",
-    // the same colours and prefixes in the Tab player list
+    // the same colors and prefixes in the Tab player list
     "tab_list_colors": true,
     // player messages without Mojang's signatures (the server does not require them; names and heads stay)
     "unsigned_chat": true

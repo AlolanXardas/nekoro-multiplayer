@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import dev.xardas.nekoromultiplayer.MultiplayerConfig;
 
-/** Unsigned player messages get no grey "not secure" bar at the side of the chat. */
+/** Unsigned player messages get no gray "not secure" bar at the side of the chat. */
 @Mixin(ChatTrustLevel.class)
 public abstract class ChatTrustLevelMixin {
     @Inject(method = "createTag", at = @At("RETURN"), cancellable = true)

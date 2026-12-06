@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 
 /**
  * Settings from config/Nekoro/Multiplayer/server.json (works on the server) and client.json (the player's own game).
- * Ranks are in ranks.json, written by the /rank command.
+ * Ranks are in ranks.json, written by the /n rank command.
  */
 public final class MultiplayerConfig {
     private static volatile MultiplayerConfig current;
@@ -89,7 +89,7 @@ public final class MultiplayerConfig {
 
     private static final String DEFAULT_SERVER = """
             // Nekoro Multiplayer: settings of the server (in single player: of your world). /reload applies changes.
-            // Ranks are made with the /rank command and kept in ranks.json.
+            // Ranks are made with the /n rank command and kept in ranks.json.
             {
               "chat": {
                 // "[Rank] " before the names of players with a rank that has a prefix
@@ -144,7 +144,7 @@ public final class MultiplayerConfig {
                 // Can be added: hatched, evolved, traded, wins (all battles won), pvp_wins
                 "pokemon_columns": ["dex", "caught", "shiny", "legends", "pve", "pvp"],
                 // statistics in each skill's ranking (with Nekoro RPG); remove what you do not need.
-                // mined = stone and deepslate, chopped = logs and Dynamic Trees trees, harvested = crops,
+                // mined = stone and deepslate, chopped = logs, also of Dynamic Trees, harvested = crops,
                 // dealt / taken / blocked = damage in hearts, distance = on foot and in water
                 "skill_columns": {
                   "mining": ["mined"],

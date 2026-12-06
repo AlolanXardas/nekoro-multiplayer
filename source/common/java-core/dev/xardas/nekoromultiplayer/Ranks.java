@@ -19,11 +19,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
-/** Ranks with a colour (and a prefix), given to players with /rank. Kept in config/Nekoro/Multiplayer/ranks.json. */
+/** Ranks with a color (and a prefix), given to players with /n rank. Kept in config/Nekoro/Multiplayer/ranks.json. */
 public final class Ranks {
     public record Rank(String name, int color, boolean prefix) { }
 
-    /** Distinct colours for players without a rank (player_colors: "auto"). */
+    /** Distinct colors for players without a rank (player_colors: "auto"). */
     private static final int[] AUTO_COLORS = {
             0x55FFFF, 0xFFAA00, 0x55FF55, 0xFF55FF, 0x5599FF, 0xFFFF55, 0xFF7F50, 0x9B7BFF,
             0x7FFFD4, 0xFF8FB0, 0xB0E050, 0x40C0C0, 0xE0A060, 0xC080FF, 0x80C0FF, 0xF0E68C
@@ -130,7 +130,7 @@ public final class Ranks {
         save();
     }
 
-    /** The player's name with the rank's colour and prefix, or the player's own colour. Server side only. */
+    /** The player's name with the rank's color and prefix, or the player's own color. Server side only. */
     public static Component decorate(Player player, Component name) {
         TextColor existing = name.getStyle().getColor();
         if (existing != null) return name;  // a team or another mod already colored it

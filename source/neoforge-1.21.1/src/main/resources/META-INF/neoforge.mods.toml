@@ -9,9 +9,7 @@ license = "MIT"
     logoFile = "assets/nekoromultiplayer/icon.png"
     logoBlur = false
     authors = "Alolan Xardas"
-    description = '''
-Chat and Tab list for servers: the time before chat messages, player names in the colour of their rank (made with /rank) or each in their own colour, and Tab list modes switched with the arrow keys: Players, Server (TPS, tick times, entities and chunks of each dimension) and Stats (last visit, play time, deaths and kills of every player who ever joined).
-'''
+    description = '''Chat and Tab list for servers and single player: the time and the writer's head before chat messages, names in the color of their rank, and Tab list modes switched with the arrow keys: Players, Server, Stats and Pokemon.'''
 
 [[dependencies.nekoromultiplayer]]
     modId = "neoforge"
